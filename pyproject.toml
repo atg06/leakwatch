@@ -3,11 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "leakwatch"
+name = "leakwatch-scan"
 version = "0.1.0"
 description = "A small, dependency-free scanner for hardcoded secrets in files and repos."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "atg06" }]
 requires-python = ">=3.9"
 keywords = ["security", "secrets", "scanner", "pre-commit"]
 classifiers = [
@@ -15,6 +16,10 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Security",
 ]
+
+[project.urls]
+Homepage = "https://github.com/atg06/leakwatch"
+Issues = "https://github.com/atg06/leakwatch/issues"
 
 [project.scripts]
 leakwatch = "leakwatch.cli:main"
