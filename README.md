@@ -1,0 +1,50 @@
+# leakwatch
+
+A small, dependency-free scanner that finds hardcoded secrets (API keys, tokens, private keys) in files and repositories. Secrets are always redacted in the output.
+
+## Install
+
+```
+pip install .
+```
+
+## Usage
+
+```
+leakwatch                 # scan current directory
+leakwatch src/ config.py  # scan specific paths
+leakwatch --json          # machine-readable output
+```
+
+Exit code is `1` if anything is found, `0` otherwise, so it works in CI and as a pre-commit hook.
+
+## Ignoring things
+
+- Add `leakwatch:ignore` in a comment on a line to skip it.
+- Put glob patterns in a `.leakwatchignore` file (one per line).
+- `.git`, `node_modules`, virtualenvs, binary files and files over 1 MB are skipped.
+
+## Pre-commit hook
+
+```
+#!/bin/sh
+leakwatch $(git diff --cached --name-only --diff-filter=ACM) || exit 1
+```
+
+## What it detects
+
+AWS access keys, GitHub tokens, Slack tokens, Google API keys, Stripe live keys, private key blocks, and generic `password/secret/token = "..."` assignments with high-entropy values.
+
+## Development
+
+```
+python -m unittest discover -s tests
+```
+
+## Contributing
+
+Issues and pull requests are welcome, especially new detection rules with tests.
+
+## License
+
+MIT
