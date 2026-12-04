@@ -24,6 +24,21 @@ class ScanTextTests(unittest.TestCase):
         f = scan_text('db_password = "k9X2mQ7vLp4RtZ8w"')
         self.assertEqual(f[0].rule, "generic-secret")
 
+    def test_generic_secret_quoted_key(self):
+        # JSON / YAML style: the key itself is quoted.
+        f = scan_text('{"api_key": "k9X2mQ7vLp4RtZ8w"}')
+        self.assertEqual([x.rule for x in f], ["generic-secret"])
+
+    def test_multiple_findings_on_one_line(self):
+        f = scan_text('{"password": "k9X2mQ7vLp4RtZ8w", "token": "Zq8Lm3Pw7Rt2Xv9K"}')
+        self.assertEqual(len(f), 2)
+        f = scan_text("a=AKIAIOSFODNN7EXAMPLQ b=AKIAIOSFODNN7EXAMPLR")
+        self.assertEqual(len(f), 2)
+
+    def test_encrypted_private_key(self):
+        f = scan_text("-----BEGIN ENCRYPTED PRIVATE KEY-----")
+        self.assertEqual(f[0].rule, "private-key")
+
     def test_placeholder_ignored(self):
         self.assertEqual(scan_text('api_key = "your_api_key_here"'), [])
 

@@ -16,7 +16,7 @@ RULES = [
     ("github-token", "GitHub token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b")),
     ("github-pat", "GitHub fine-grained token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{50,}\b")),
     ("slack-token", "Slack token", re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}\b")),
-    ("private-key", "Private key block", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----")),
+    ("private-key", "Private key block", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----")),
     ("google-api-key", "Google API key", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b")),
     ("stripe-key", "Stripe live key", re.compile(r"\b(?:sk|rk)_live_[0-9a-zA-Z]{24,}\b")),
 ]
@@ -25,7 +25,7 @@ RULES = [
 ASSIGNMENT = re.compile(
     r"""(?ix)
     \b([A-Za-z0-9_.-]*(?:password|passwd|secret|api[_-]?key|token|private[_-]?key)[A-Za-z0-9_.-]*)
-    \s*[:=]\s*
+    ["']?\s*[:=]\s*
     ["']([^"'\s]{12,})["']
     """
 )
@@ -74,11 +74,9 @@ def scan_text(text: str, path: str = "<text>") -> list[Finding]:
         if "leakwatch:ignore" in line:
             continue
         for rule_id, desc, rx in RULES:
-            m = rx.search(line)
-            if m:
+            for m in rx.finditer(line):
                 findings.append(Finding(path, lineno, rule_id, desc, redact(m.group(0))))
-        m = ASSIGNMENT.search(line)
-        if m:
+        for m in ASSIGNMENT.finditer(line):
             value = m.group(2)
             if not PLACEHOLDER.search(value) and _entropy(value) >= 3.0:
                 findings.append(
