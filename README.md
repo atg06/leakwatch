@@ -4,9 +4,13 @@ A small, dependency-free scanner that finds hardcoded secrets (API keys, tokens,
 
 ## Install
 
+```sh
+pip install git+https://github.com/atg06/leakwatch
 ```
-pip install .
-```
+
+Or from a clone: `git clone https://github.com/atg06/leakwatch && cd leakwatch && pip install .`
+
+> **Install only from this GitHub repository.** We have no PyPI account, so `leakwatch` is not on PyPI. A package with the same name there is not ours; do not use `pip install leakwatch`.
 
 ## Usage
 
