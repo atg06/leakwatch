@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from . import __version__
@@ -16,6 +17,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="output findings as JSON")
     parser.add_argument("--version", action="version", version=f"leakwatch {__version__}")
     args = parser.parse_args(argv)
+
+    missing = [p for p in args.paths if not os.path.lexists(p)]
+    if missing:
+        for p in missing:
+            print(f"leakwatch: path not found: {p}", file=sys.stderr)
+        return 2
 
     findings = []
     for p in args.paths:

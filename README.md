@@ -16,7 +16,7 @@ leakwatch src/ config.py  # scan specific paths
 leakwatch --json          # machine-readable output
 ```
 
-Exit code is `1` if anything is found, `0` otherwise, so it works in CI and as a pre-commit hook.
+Exit code is `1` if anything is found, `0` otherwise, so it works in CI and as a pre-commit hook. A path that does not exist is an error (exit code `2`), so a typo in CI can't pass silently.
 
 ## Ignoring things
 

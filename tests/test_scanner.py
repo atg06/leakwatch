@@ -52,6 +52,10 @@ class ScanPathTests(unittest.TestCase):
             (Path(d) / "x.env").write_text("AKIAIOSFODNN7EXAMPLQ\n")
             self.assertEqual(main([d]), 1)
 
+    def test_cli_missing_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(main([str(Path(d) / "does-not-exist")]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
