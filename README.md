@@ -1,6 +1,6 @@
 # leakwatch
 
-A small, dependency-free scanner that finds hardcoded secrets (API keys, tokens, private keys) in files and repositories. Secrets are always redacted in the output.
+A small, dependency-free (Python 3.10+) scanner that finds hardcoded secrets (API keys, tokens, private keys) in files and repositories. Secrets are always redacted in the output.
 
 ## Install
 
@@ -18,6 +18,7 @@ Or from a clone: `git clone https://github.com/atg06/leakwatch && cd leakwatch &
 leakwatch                 # scan current directory
 leakwatch src/ config.py  # scan specific paths
 leakwatch --json          # machine-readable output
+leakwatch -e 'tests/*'    # skip files matching a glob (repeatable)
 ```
 
 Exit code is `1` if anything is found, `0` otherwise, so it works in CI and as a pre-commit hook. A path that does not exist is an error (exit code `2`), so a typo in CI can't pass silently.
@@ -25,7 +26,7 @@ Exit code is `1` if anything is found, `0` otherwise, so it works in CI and as a
 ## Ignoring things
 
 - Add `leakwatch:ignore` in a comment on a line to skip it.
-- Put glob patterns in a `.leakwatchignore` file (one per line).
+- Put glob patterns in a `.leakwatchignore` file (one per line), or pass them with `--exclude`.
 - `.git`, `node_modules`, virtualenvs, binary files and files over 1 MB are skipped.
 
 ## Pre-commit hook

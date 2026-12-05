@@ -73,11 +73,17 @@ def scan_text(text: str, path: str = "<text>") -> list[Finding]:
     for lineno, line in enumerate(text.splitlines(), start=1):
         if "leakwatch:ignore" in line:
             continue
+        spans = []
         for rule_id, desc, rx in RULES:
             for m in rx.finditer(line):
+                spans.append(m.span())
                 findings.append(Finding(path, lineno, rule_id, desc, redact(m.group(0))))
         for m in ASSIGNMENT.finditer(line):
             value = m.group(2)
+            start, end = m.span(2)
+            # Already reported by a specific rule above: don't report it twice.
+            if any(s < end and start < e for s, e in spans):
+                continue
             if not PLACEHOLDER.search(value) and _entropy(value) >= 3.0:
                 findings.append(
                     Finding(path, lineno, "generic-secret", f"Possible hardcoded secret in '{m.group(1)}'", redact(value))
@@ -110,9 +116,10 @@ def _iter_files(root: Path, patterns: list[str]) -> Iterator[Path]:
             yield p
 
 
-def scan_path(path: str | os.PathLike) -> list[Finding]:
+def scan_path(path: str | os.PathLike, exclude: list[str] | None = None) -> list[Finding]:
+    """Scan a file or directory. ``exclude`` adds glob patterns to .leakwatchignore."""
     root = Path(path)
-    patterns = _load_ignore(root if root.is_dir() else root.parent)
+    patterns = _load_ignore(root if root.is_dir() else root.parent) + list(exclude or [])
     findings: list[Finding] = []
     for p in _iter_files(root, patterns):
         try:

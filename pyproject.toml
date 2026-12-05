@@ -9,7 +9,7 @@ description = "A small, dependency-free scanner for hardcoded secrets in files a
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "atg06" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["security", "secrets", "scanner", "pre-commit"]
 classifiers = [
   "License :: OSI Approved :: MIT License",

@@ -15,6 +15,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="leakwatch", description="Scan files for hardcoded secrets.")
     parser.add_argument("paths", nargs="*", default=["."], help="files or directories to scan (default: .)")
     parser.add_argument("--json", action="store_true", help="output findings as JSON")
+    parser.add_argument("-e", "--exclude", action="append", default=[], metavar="GLOB",
+                        help="skip files matching this glob (repeatable), like a .leakwatchignore line")
     parser.add_argument("--version", action="version", version=f"leakwatch {__version__}")
     args = parser.parse_args(argv)
 
@@ -26,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
 
     findings = []
     for p in args.paths:
-        findings.extend(scan_path(p))
+        findings.extend(scan_path(p, exclude=args.exclude))
 
     if args.json:
         print(json.dumps([f.to_dict() for f in findings], indent=2))

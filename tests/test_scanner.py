@@ -35,6 +35,10 @@ class ScanTextTests(unittest.TestCase):
         f = scan_text("a=AKIAIOSFODNN7EXAMPLQ b=AKIAIOSFODNN7EXAMPLR")
         self.assertEqual(len(f), 2)
 
+    def test_specific_token_not_reported_twice(self):
+        f = scan_text('GITHUB_TOKEN = "ghp_' + "a1B2c3D4" * 5 + '"')
+        self.assertEqual([x.rule for x in f], ["github-token"])
+
     def test_encrypted_private_key(self):
         f = scan_text("-----BEGIN ENCRYPTED PRIVATE KEY-----")
         self.assertEqual(f[0].rule, "private-key")
@@ -66,6 +70,14 @@ class ScanPathTests(unittest.TestCase):
             self.assertEqual(main([d]), 0)
             (Path(d) / "x.env").write_text("AKIAIOSFODNN7EXAMPLQ\n")
             self.assertEqual(main([d]), 1)
+
+    def test_cli_exclude(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "fixtures").mkdir()
+            (Path(d) / "fixtures" / "keys.txt").write_text("AKIAIOSFODNN7EXAMPLQ\n")
+            self.assertEqual(main([d]), 1)
+            self.assertEqual(main([d, "--exclude", "fixtures/*"]), 0)
+            self.assertEqual(main([d, "-e", "*.txt"]), 0)
 
     def test_cli_missing_path(self):
         with tempfile.TemporaryDirectory() as d:
