@@ -52,4 +52,6 @@ Issues and pull requests are welcome, especially new detection rules with tests.
 
 ## License
 
-MIT
+Apache-2.0
+
+Previously released under MIT; since 2026-12-17 licensed under Apache-2.0.
